@@ -12,12 +12,9 @@ This guide covers how to configure and use Private Network (PrivNet) features in
 ## Table of Contents
 
 - [Enable Private Networks](./setup.md)
-- [Create namespaces](./namespace.md)
-- [Create privnet blue](./blue.md)
+- [Create namespaces](./ns.md)
+- [Create privnet](./privnet.md)
 - [Define upstream phy interface](./device.md)
-- [Prepare upstream device](./tor.md)
-- [Deploy pods](./pod.md)
-- [Test connectivity](./connecitivity.md)
-- [Commands cheat sheet](./commands.md)
+- [Deploy application](./app.md)
 
 [[Back]](../README.md)

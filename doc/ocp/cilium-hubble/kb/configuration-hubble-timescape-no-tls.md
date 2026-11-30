@@ -211,7 +211,7 @@ metadata:
   uid: ac7bad0a-c441-4ea0-9045-f41716ea0ebc
 spec:
   containers:
-  - image: quay.io/isovalent/clickhouse-server:25.8.11.66-alpine...
+  - image: ...
     imagePullPolicy: Always
     livenessProbe:
       failureThreshold: 3
@@ -274,7 +274,7 @@ spec:
     env:
     - name: HUBBLE_TIMESCAPE_DSN
       value: clickhouse://localhost:9000/hubble?dial_timeout=10s
-    image: quay.io/isovalent/hubble-timescape-lite:v1.18.6...
+    image: ...
     imagePullPolicy: Always
     livenessProbe:
       failureThreshold: 3
@@ -446,8 +446,8 @@ status:
     type: PodScheduled
   containerStatuses:
   - containerID: cri-o://22d5edcf38259d5c38a71606a5c97b806ba3c158d9f9a0a99342769d7f8bafdb
-    image: quay.io/isovalent/clickhouse-server...
-    imageID: quay.io/isovalent/clickhouse-server...
+    image: ...
+    imageID: ...
     lastState: {}
     name: clickhouse
     ready: true
@@ -476,8 +476,8 @@ status:
       readOnly: true
       recursiveReadOnly: Disabled
   - containerID: cri-o://6ab8759067d0bc82807f4616ea7f1573823d38f840caadfd65ed4781b87d3558
-    image: quay.io/isovalent/hubble-timescape-lite...
-    imageID: quay.io/isovalent/hubble-timescape-lite...
+    image: ...
+    imageID: ...
     lastState: {}
     name: timescape
     ready: true

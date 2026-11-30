@@ -1,6 +1,6 @@
 # Cilium EE migration workflow
 
-[[Back]](./step1.md) [[Next]](./step3.md)
+[[Back]](./README.md) [[Previous]](./step1.md) [[Next]](./step3.md)
 
 ## Step 2: Disable cluster network operator
 
@@ -123,4 +123,4 @@ Continue [Y/N]? y
 Patch successful
 ```
 
-[[Back]](./step1.md) [[Next]](./step3.md)
+[[Back]](./README.md) [[Previous]](./step1.md) [[Next]](./step3.md)

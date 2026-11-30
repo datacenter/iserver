@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  annotations:
+    k8s.v1.cni.cncf.io/networks: a/blue-subnet-0@eth1
+    privnet.isovalent.com/secondary-network-attachments: '[{"network": "blue", "ipv4":"64.64.64.124"}]'
+  name: p2
+  namespace: tenant-a
+spec:
+  containers:
+  - command:
+    - sleep
+    - infinite
+    image: nicolaka/netshoot:latest
+    name: netshoot
+    securityContext:
+      capabilities:
+        add:
+        - IPC_LOCK
+        - SYS_RESOURCE
+        - NET_RAW
+        - NET_ADMIN
+      runAsUser: 0

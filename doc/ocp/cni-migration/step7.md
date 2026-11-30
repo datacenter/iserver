@@ -1,6 +1,6 @@
 # Cilium EE migration workflow
 
-[[Back]](./step6.md) [[Next]](./step8.md)
+[[Back]](./README.md) [[Previous]](./step6.md) [[Next]](./step8.md)
 
 ## Step 7: Wait cluster ready
 
@@ -242,4 +242,4 @@ Take a nap...
 ```
 
 
-[[Back]](./step6.md) [[Next]](./step8.md)
+[[Back]](./README.md) [[Previous]](./step6.md) [[Next]](./step8.md)

@@ -32,7 +32,7 @@ spec:
 Create secret
 
 ```
-$ kubectl create secret generic -n cilium --type=string bgpsecret --from-literal=password=cisco123
+$ kubectl create secret generic -n cilium --type=string bgpsecret --from-literal=password=...
 secret/bgpsecret create
 ```
 

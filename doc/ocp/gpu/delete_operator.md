@@ -1,5 +1,7 @@
 # NVIDIA GPU Operator - Delete Operator
 
+[[Back]](./README.md)
+
 ## Workflow
 
 - delete GPU operator subscription
@@ -20,70 +22,53 @@ Monitoring dashboard and cluster policy must not exist.
 ## Example
 
 ```
-# iserver delete ocp gpu --mode operator
+# iserver delete ocp gpu --cluster bm1 --mode operator
 
 OpenShift Workflow - GPU Operator - Delete Operator
 ===================================================
 
-Workflow Parameters
--------------------
-{
-    "cluster": "bm1",
-    "check-verbose": true,
-    "namespace": "nvidia-gpu-operator",
-    "name": "gpu-operator-certified",
-    "operator-group-name": "gpu-operator-group",
-    "delete-namespace": true,
-    "monitoring": {
-        "dashboard_url": "https://github.com/NVIDIA/dcgm-exporter/raw/main/grafana/dcgm-exporter-dashboard.json",
-        "dashboard_namespace": "openshift-config-managed",
-        "dashboard_name": "nvidia-dcgm-exporter-dashboard",
-        "admin": true,
-        "developer": false
-    }
-}
-
-
-OpenShift Cluster
------------------
-- cluster: bm1 [domain:local]
-- api [C:\Users\user\.itool\ocp-clusters\bm1\kubeconfig]: ok
-- dns resolution: ok
-
+OpenShift Cluster: bm1
 No nvidia cluster policy found
 
 Delete Subscription
 -------------------
 - subscription: nvidia-gpu-operator/gpu-operator-certified
 - checking cluster service version...
-- csv found and will be deleted: nvidia-gpu-operator/gpu-operator-certified.v25.3.4
+- csv found and will be deleted: nvidia-gpu-operator/gpu-operator-certified.v26.7.2
 - wait for no subscription
-- check cluster service version: nvidia-gpu-operator/gpu-operator-certified.v25.3.4
+- check cluster service version: nvidia-gpu-operator/gpu-operator-certified.v26.7.2
 - wait for no csv
-Wait for deployments deleted (optional: False)...
-- nvidia-gpu-operator/gpu-operator
+Wait for no Deployment nvidia-gpu-operator/gpu-operator [timeout:180s]
 
-Delete Operator Group
----------------------
+Delete OperatorGroup
+--------------------
 - namespace: nvidia-gpu-operator
 - name: gpu-operator-group
-- wait for no operator group
+- deleted
+Wait for no OperatorGroup nvidia-gpu-operator/gpu-operator-group [timeout:60s]
 
 Delete Namespace
 ----------------
 - name: nvidia-gpu-operator
 
 Namespace [nvidia-gpu-operator] resources
-- no pods
 - no deployments
-- no daemon sets
-- no replica sets
+- no daemon_sets
+- no replica_sets
+- no pods
 - no services
 - no pvcs
-- wait for no namespace
+- no jobs
+Wait for no Namespace nvidia-gpu-operator [timeout:60s]
 
 Completed tasks
 - GPU Operator removed
+
++----+----------------+-------+-----------------+---------+---------+--------------+
+| ID | Target         | Scope | Workflow        | Changes | Success | Duration [s] |
++----+----------------+-------+-----------------+---------+---------+--------------+
+| 1  | ocp:bm1        | gpu   | delete operator | 4       | ✓       | 23           | 
++----+----------------+-------+-----------------+---------+---------+--------------+
 ```
 
 [[Back]](./README.md)

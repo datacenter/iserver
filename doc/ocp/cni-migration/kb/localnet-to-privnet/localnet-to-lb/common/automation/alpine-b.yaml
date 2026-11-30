@@ -1,0 +1,63 @@
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: alpine-b
+  namespace: tenant-b
+spec:
+  running: true
+  template:
+    metadata:
+      labels:
+        kubevirt.io/domain: alpine-b
+    spec:
+      domain:
+        cpu:
+          cores: 1
+        resources:
+          requests:
+            memory: 256Mi
+        devices:
+          disks:
+            - name: containerdisk
+              disk:
+                bus: virtio
+            - name: cloudinitdisk
+              disk:
+                bus: virtio
+          interfaces:
+            - name: default
+              masquerade: {}
+            - name: net1
+              bridge: {}
+      networks:
+        - name: default
+          pod: {}
+        - name: net1
+          multus:
+            networkName: cudn-2
+      volumes:
+        - name: containerdisk
+          containerDisk:
+            image: quay.io/kubevirt/alpine-with-test-tooling-container-disk:v1.8.2
+        - name: cloudinitdisk
+          cloudInitNoCloud:
+            userData: |
+              #cloud-config
+              password: ...
+              chpasswd: { expire: False }
+              manage_etc_hosts: true
+              write_files:
+                - path: /etc/udev/rules.d/99-net-hotplug.rules
+                  permissions: '0644'
+                  owner: root:root
+                  content: |
+                    ACTION=="add", SUBSYSTEM=="net", KERNEL=="eth*", RUN+="/sbin/ifup -f $name"
+              runcmd:
+                - udevadm control --reload-rules
+            networkData: |
+              version: 2
+              ethernets:
+                eth0:
+                  dhcp4: true
+                eth1:
+                  addresses: [ 65.65.65.152/24 ]

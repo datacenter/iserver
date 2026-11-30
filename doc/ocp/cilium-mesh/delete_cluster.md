@@ -23,54 +23,16 @@ None
   --no-confirm              Confirmation mode
 ```
 
-## Non-configurable defaults
-
-```
-{
-    "namespace": "cilium",
-    "package": "clife"
-}
-```
-
 ## Example
 
 ```
-# iserver delete ocp cilium mesh --cluster bm1 --mode cluster --mesh-name inb
+# iserver delete ocp cilium mesh --cluster bm1 --mode cluster --mesh-name inb1
 
-OpenShift Workflow - Cilium - Delete Cluster from Mesh
-======================================================
+OpenShift Workflow - Cilium Cluster Mesh - Delete cluster
+=========================================================
 
-Workflow Parameters
--------------------
-{
-    "cluster": "bm1",
-    "mesh-name": "inb",
-    "mesh-ip": null,
-    "confirmation": true,
-    "check-verbose": true,
-    "namespace": "cilium",
-    "package": "clife"
-}
-
-
-OpenShift Cluster
------------------
-- cluster: bm1 [domain:*****]
-- api [*****]: ok
-- dns resolution: ok
-
-
-
-Operator
---------
-- subscription          : cilium/clife
-- package               : openshift-marketplace/certified-operators/clife
-- channel               : 1.17
-- install plan          : cilium/install-v6tpt
-- install plan approved : ✓
-- installed csv         : clife.v1.17.9-cee.1
-- latest_csv            : ✓
-
+OpenShift Cluster: bm1
+Cilium cni found
 
 Cluster mesh enabled
 
@@ -78,38 +40,126 @@ Cluster to be deleted
 
 ~~~
 ips:
-- 10.10.10.20
-name: inb
+- 10.10.10.100
+name: inb1
 port: 32380
-
 ~~~
 
 Cilium config update
 --------------------
-CiliumConfig CRD patched
-Take a nap to detect automatic deployment restart...
-Fallback to forced reload
-Deployment [cilium/cilium-operator] patch successful
+~~~
+apiVersion: cilium.io/v1alpha1
+kind: CiliumConfig
+metadata:
+  labels:
+    app.kubernetes.io/name: clife
+  name: ciliumconfig
+  resourceVersion: '4640611'
+spec:
+  cluster:
+    id: 1
+    name: ocp
+  clusterHealthPort: 9940
+  clustermesh:
+    apiserver:
+      kvstoremesh:
+        enabled: false
+      nodePort: 32379
+      replicas: 1
+      service: {}
+      tls:
+        authMode: cluster
+        auto:
+          certManagerIssuerRef:
+            group: cert-manager.io
+            kind: Issuer
+            name: cilium
+          certValidityDuration: 365
+          enabled: true
+          method: certmanager
+      type: NodePort
+    useAPIServer: true
+  cni:
+    binPath: /var/lib/cni/bin
+    chainingMode: none
+    confPath: /var/run/multus/cni/net.d
+    exclusive: false
+  enterprise:
+    featureGate:
+      approved:
+      - CNIChainingMode
+      - PrivateNetworks
+    privateNetworks:
+      enabled: true
+  hubble:
+    enabled: true
+  ipam:
+    mode: cluster-pool
+    operator:
+      clusterPoolIPv4MaskSize: 23
+      clusterPoolIPv4PodCIDRList:
+      - 10.128.0.0/14
+  kubeProxyReplacement: true
+  operator:
+    prometheus:
+      enabled: true
+      serviceMonitor:
+        enabled: true
+    replicas: 1
+  prometheus:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+  securityContext:
+    privileged: true
+  sessionAffinity: true
+  tunnelPort: 4789
+~~~
+Continue [Y/N]? y
+CiliumConfig CRD replaced
+Cilium configuration valid
+Forced agent reload
+Forced operator reload
+
+Patch Deployment
+----------------
+- namespace: cilium
+- name: cilium-operator
+
+~~~
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cilium-operator
+  namespace: cilium
+spec:
+  template:
+    metadata:
+      annotations:
+        kubectl.kubernetes.io/restartedAt: '2026-10-27T14:02:58.255282Z'
+~~~
+Deployment [cilium/cilium-operator] patched
 Daemon set [cilium/cilium] patch successful
 
 Wait for Cilium resources
 -------------------------
-- pod: cilium-568s4
-- pod: cilium-envoy-7c2z7
-- pod: cilium-envoy-sm8bk
-- pod: cilium-envoy-th29g
-- pod: cilium-gvn85
-- pod: cilium-knlvn
-- pod: cilium-operator-96b744f4b-dd7ws
-- pod: cilium-operator-96b744f4b-vt6cc
-- pod: clife-controller-manager-7b4dd4bb46-nslcj
-- pod: clustermesh-apiserver-869796877-k6h7h
+- pod: cilium-envoy-wnf6t
+- pod: cilium-hm8hr
+- pod: cilium-operator-6c7c4cd4f4-5g7g6
+- pod: clife-controller-manager-dc588845d-n4tv8
+- pod: clustermesh-apiserver-694f64db65-x6psd
 - deployment: cilium-operator
 - deployment: clife-controller-manager
 - deployment: clustermesh-apiserver
 
 Completed tasks
 - Cluster mesh deleted
+
++----+---------+-------------+----------------+---------+---------+--------------+
+| ID | Target  | Scope       | Workflow       | Changes | Success | Duration [s] |
++----+---------+-------------+----------------+---------+---------+--------------+
+| 1  | ocp:bm1 | cilium-mesh | delete cluster | 3       | ✓       | 61           | 
++----+---------+-------------+----------------+---------+---------+--------------+
 ```
 
 [[Back]](./README.md)

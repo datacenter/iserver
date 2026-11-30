@@ -1,10 +1,12 @@
 # NVIDIA GPU Operator - Create Policy
 
+[[Back]](./README.md)
+
 ## Workflow
 
 Create cluster policy based on 
 - filename defined with --filename option with expected ClusterPolicy CRD in yaml format
-- default ClusterPolicy of GPU operator subscription channel 
+- default `ClusterPolicy` from GPU operator subscription channel 
 
 ## Requirements
 
@@ -19,6 +21,28 @@ GPU Operator must be [created](./create_operator).
   --no-confirm                    Confirmation mode
 ```
 
+>[!NOTE]
+>Task supports extra `overwrite` parameter that contains specific policy settings to be applied on top of either default policy or the provided filename. 
+
+```json
+[
+    {
+        "gpu": {
+            "policy": {
+                "overwrite": {
+                    "cdi": {
+                        "enabled": false
+                    },
+                    "mig": {
+                        "strategy": "none"
+                    }
+                }
+            }
+        }
+    }
+]
+```
+
 ## Expected outcome
 
 ![PolicyCreate](../images/gpu/policy_create.png)
@@ -26,38 +50,12 @@ GPU Operator must be [created](./create_operator).
 ## Example
 
 ```
-# iserver set ocp gpu --mode policy
+# iserver set ocp gpu --cluster bm1 --mode policy
 
 OpenShift Workflow - GPU Operator - Create NVIDIA Cluster Policy
 ================================================================
 
-Workflow Parameters
--------------------
-{
-    "cluster": "bm1",
-    "policy": null,
-    "confirmation": true,
-    "check-verbose": true,
-    "namespace": "nvidia-gpu-operator",
-    "name": "gpu-operator-certified",
-    "operator-group-name": "gpu-operator-group",
-    "delete-namespace": true,
-    "monitoring": {
-        "dashboard_url": "https://github.com/NVIDIA/dcgm-exporter/raw/main/grafana/dcgm-exporter-dashboard.json",
-        "dashboard_namespace": "openshift-config-managed",
-        "dashboard_name": "nvidia-dcgm-exporter-dashboard",
-        "admin": true,
-        "developer": false
-    }
-}
-
-
-OpenShift Cluster
------------------
-- cluster: bm1 [domain:local]
-- api [C:\Users\user\.itool\ocp-clusters\bm1\kubeconfig]: ok
-- dns resolution: ok
-
+OpenShift Cluster: bm1
 
 Create NVIDIA Cluster Policy
 ----------------------------
@@ -68,6 +66,11 @@ kind: ClusterPolicy
 metadata:
   name: gpu-cluster-policy
 spec:
+  ccManager:
+    enabled: true
+  cdi:
+    enabled: false
+    nriPluginEnabled: false
   daemonsets:
     rollingUpdate:
       maxUnavailable: '1'
@@ -93,10 +96,10 @@ spec:
     enabled: true
     kernelModuleConfig:
       name: ''
-    kernelModuleType: auto
+    kernelModuleType: open
     licensingConfig:
-      configMapName: ''
       nlsEnabled: true
+      secretName: ''
     repoConfig:
       configMapName: ''
     upgradePolicy:
@@ -123,21 +126,22 @@ spec:
     enabled: false
   gfd:
     enabled: true
+  kataSandboxDevicePlugin:
+    enabled: true
   mig:
-    strategy: single
+    strategy: none
   migManager:
     enabled: true
   nodeStatusExporter:
     enabled: true
   operator:
-    defaultRuntime: crio
-    initContainer: {}
     use_ocp_driver_toolkit: true
   sandboxDevicePlugin:
     enabled: true
   sandboxWorkloads:
     defaultWorkload: container
     enabled: false
+    mode: kubevirt
   toolkit:
     enabled: true
   validator:
@@ -149,41 +153,22 @@ spec:
     enabled: true
   vgpuManager:
     enabled: false
-
 ~~~
-Continue [Y/N]? y
 
 Cluster policy created
 
 Wait for cluster policy [timeout:60]...
+Sleep for 30s...
 Wait for cluster policy ready [timeout:180]...
-
-
-NVIDIA Cluster Policy
----------------------
-- Namespace             : nvidia-gpu-operator
-- Name                  : gpu-cluster-policy
-- State                 : ready
-- DCGM                  : ✓
-- DCGM Exporter         : ✓
-- DCGM Service Monitor  : ✓
-- Device Plugin         : ✓
-- Driver                : ✓
-- GDR Copy              : ✗
-- GDS                   : ✗
-- GFD                   : ✓
-- Mig Strategy          : single
-- Mig Manager           : ✓
-- Node Status Exporter  : ✓
-- Sandbox Device Plugin : ✓
-- Toolkit               : ✓
-- VFID Manager          : ✓
-- vGPU Device Manager   : ✓
-- vGPU Manager          : ✗
-
 
 Completed tasks
 - NVIDIA Cluster Policy created
+
++----+----------------+-------+---------------+---------+---------+--------------+
+| ID | Target         | Scope | Workflow      | Changes | Success | Duration [s] |
++----+----------------+-------+---------------+---------+---------+--------------+
+| 1  | ocp:bm1        | gpu   | create policy | 1       | ✓       | 261          | 
++----+----------------+-------+---------------+---------+---------+--------------+
 ```
 
 [[Back]](./README.md)

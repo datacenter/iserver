@@ -9,7 +9,7 @@
 
 ## Requirements
 
-Cluster with [helm cli enabled](../cli/helm.md)
+None
 
 ## Configurable options
 

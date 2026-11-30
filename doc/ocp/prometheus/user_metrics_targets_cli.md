@@ -1,5 +1,7 @@
 # Prometheus Operator - User metrics targets via cli
 
+[[Back]](./README.md)
+
 User metrics targets can be checked via Console UI in Observe => Targets page e.g.,
 
 ![PlatformMetricsTargets](../images/prometheus/user-metrics-targets.png)

@@ -1,5 +1,10 @@
 # Virtual Machine
 
+## Knowledge base
+
+- [live migration](./kb/migration/README.md)
+- [placement with affinity](./kb/placement/affinity.md)
+
 ## Configuration Change
 
 Command | Intent | Details

@@ -1,6 +1,6 @@
 # Cilium EE migration workflow
 
-[[Back]](./step4.md) [[Next]](./step6.md)
+[[Back]](./README.md) [[Previous]](./step4.md) [[Next]](./step6.md)
 
 ## Step 5: Re-enable OpenShift operator management
 
@@ -149,4 +149,4 @@ spec:
 Patch successful
 ```
 
-[[Back]](./step4.md) [[Next]](./step6.md)
+[[Back]](./README.md) [[Previous]](./step4.md) [[Next]](./step6.md)

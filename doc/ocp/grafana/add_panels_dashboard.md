@@ -1,5 +1,7 @@
 # Grafana Operator - Dashboard with panels (as-a-code)
 
+[[Back]](./README.md)
+
 Assume that you want to have panel(s) visualizing the Prometheus metrics e.g, 
 
 ## Single Panel

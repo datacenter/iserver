@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  annotations:
+    privnet.isovalent.com/network-attachment: '{"network": "blue", "ipv4": "64.64.64.123"}'
+  name: p1
+  namespace: tenant-a
+spec:
+  containers:
+  - command:
+    - sleep
+    - infinite
+    image: nicolaka/netshoot:latest
+    name: netshoot
+    securityContext:
+      capabilities:
+        add:
+        - IPC_LOCK
+        - SYS_RESOURCE
+        - NET_RAW
+        - NET_ADMIN
+      runAsUser: 0

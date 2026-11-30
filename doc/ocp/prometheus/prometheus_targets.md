@@ -1,5 +1,7 @@
 # Prometheus Operator - Get Prometheus Targets
 
+[[Back]](./README.md)
+
 ## Workflow
 
 - get [platform metrics](./platform_metrics_targets_cli.md) via REST API

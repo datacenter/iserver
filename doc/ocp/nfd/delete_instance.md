@@ -1,6 +1,6 @@
 # Node Feature Discover Operator - Delete Instance
 
-[[Back]](./README.md) [[Next]](./delete_task.md) [[Prev]](./delete_operator.md)
+[[Back]](./README.md)
 
 ## HowTo
 
@@ -50,4 +50,4 @@ Completed tasks
 +----+---------+-------+-----------------+---------+---------+--------------+
 ```
 
-[[Back]](./README.md) [[Next]](./delete_task.md) [[Prev]](./delete_operator.md)
+[[Back]](./README.md)

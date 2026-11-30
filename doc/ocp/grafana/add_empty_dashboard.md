@@ -1,5 +1,7 @@
 # Grafana Operator - Add empty dashboard (as-a-code)
 
+[[Back]](./README.md)
+
 Grafana dashboard can be created in as-a-code way using GrafanaDashboard CRD. This example is for the simplest empty dashboard. Keep in mind that any changes made to the dashboard via UI or not synchronized with CRD content.
 
 Explore iserver-way to [create](./create_dashboard.md) and [delete](./delete_dashboard.md) operations.

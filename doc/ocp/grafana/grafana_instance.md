@@ -1,5 +1,7 @@
 # Grafana Operator - Grafana Instance
 
+[[Back]](./README.md)
+
 Grafana instance is managed with Grafana CRD. Grafana operator triggers deployment and services based on Grafana definition. An extra route can expose the service for external access. As the final outcome, you get the empty Grafana instance that you can either further configure manually (via UI) or continue as-a-code approach by applying other CRDs for dashboards, folders, data sources, alerts etc. These definitions are applied to Grafana instance based on the labels.
 
 Explore iserver-way to [create](./create_instance.md), [delete](./delete_instance.md) and [get](./get.md) operations.

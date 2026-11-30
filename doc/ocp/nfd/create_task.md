@@ -1,6 +1,6 @@
 # Node Feature Discovery Operator - Create via Task
 
-[[Back]](./README.md) [[Next]](./delete_operator.md) [[Prev]](./create_instance.md)
+[[Back]](./README.md)
 
 ## HowTo
 
@@ -26,4 +26,4 @@
 Notes:
 - [operator](./create_operator.md) and [instance](./create_instance.md) triggers workflow execution with input parameters
 
-[[Back]](./README.md) [[Next]](./delete_operator.md) [[Prev]](./create_instance.md)
+[[Back]](./README.md)

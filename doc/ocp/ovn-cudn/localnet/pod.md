@@ -1,37 +1,27 @@
 # CUDN w/Localnet Topology - Step 4: POD
 
-[[Back]](./overview.md) [[Prev](./cudn.md)] [[Next]](./vm.md)
+[[Back]](./README.md) [[Prev](./cudn.md)] [[Next]](./vm.md)
 
-## Connection to POD CIDR
+`Pod` networking options
+- **always** connects to Kubernetes POD CIDR
+- **may** connect to `ClusterUserDefinedNetwork` as primary interface
+- **may** connect to localnet `ClusterUserDefinedNetwork` via secondary interface
 
-- POD **always** connects to Kubernetes POD CIDR
-- the default route configuration depends on connection to CUDN
+In case of localnet `ClusterUserDefinedNetwork` secondary connection
+- no `Namespace` label required
+- [ClusterUserDefinedNetwork](./cudn.md) must be configured with `role:Secondary`
+- `Pod` selects `NetworkAttachmentDefinition` created by `ClusterUserDefinedNetwork`
 
-## Connection to primary CUDN
-
-- POD **may** connect to cudn as primary interface
-- [namespace](./namespace.md) must be labeled as primary enabled
-- [cudn](./cudn.md) must be configured with role:Primary
-- no definition required on the Pod CRD level
-- localnet topology **cannot** be used
-
-## Connection to secondary CUDN w/localnet topology
-
-- POD **may** connect to cudn and that can be localnet
-- no namespace label required
-- [cudn](./cudn.md) must be configured with role:Secondary
-- pod select nad created by cudn
-
-```
+```yaml
 kind: Pod
 metadata:
   annotations:
-    k8s.v1.cni.cncf.io/networks: ysphy
+    k8s.v1.cni.cncf.io/networks: lnet-y
 ```
 
-## CIDR example
+## Example
 
-```
+```yaml
 apiVersion: v1
 kind: Pod
 metadata:
@@ -46,28 +36,21 @@ spec:
     - infinite
     image: nicolaka/netshoot:latest
     name: netshoot
-    securityContext:
-      capabilities:
-        add:
-        - IPC_LOCK
-        - SYS_RESOURCE
-        - NET_RAW
-      runAsUser: 0
-  nodeName: bm7-1
 ```
 
-## POD state example
+As the outcome, `Pod` connects to POD CIDR via `eth0` and to localnet via `net1` secondary interface
 
 ```
-# iserver get k8s pod --namespace island-y2 -v net
-
-+----+-----------+---------+----------+-----------------+-----+-------------------+-------------+
-| ID | Pod       | HostNet | Intf     | Network         | Def | MAC               | IP          |
-+----+-----------+---------+----------+-----------------+-----+-------------------+-------------+
-| 1  | island-y2 | X       | eth0     | ovn-kubernetes  | X   | 0a:58:0a:80:01:30 | 10.128.1.48 | 
-|    | p1-1      |         | ovn-udn1 | ovn-kubernetes  | V   | 0a:58:42:42:00:0a | 66.66.0.10  | 
-|    |           |         | net1     | island-y2/ysphy | X   | 0a:58:42:42:01:07 | 66.66.1.7   | 
-+----+-----------+---------+----------+-----------------+-----+-------------------+-------------+
+$ oc exec -it -n tenant-a p1 -- ip a 
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+2: eth0@if1421: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1400 qdisc noqueue state UP group default qlen 1000
+    link/ether 0a:58:0a:82:01:fb brd ff:ff:ff:ff:ff:ff link-netnsid 0
+    inet 10.130.1.251/23 brd 10.130.1.255 scope global eth0
+3: net1@if1422: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
+    link/ether 0a:58:42:42:01:01 brd ff:ff:ff:ff:ff:ff link-netnsid 0
+    inet 66.66.1.1/24 brd 66.66.1.255 scope global net1
 ```
 
-[[Back]](./overview.md) [[Prev](./cudn.md)] [[Next]](./vm.md)
+[[Back]](./README.md) [[Prev](./cudn.md)] [[Next]](./vm.md)

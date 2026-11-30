@@ -1,52 +1,17 @@
-# OpenShift CNI Migration: OVNKubernetes to Cilium EE
+# OVNKubernetes to Cilium migration
+
+[[Back]](../Operations.md)
 
 ## Overview
 
-OpenShift cluster deployed with OVNKubernetes CNI can be migrated to Cilium EE CNI using the automated workflow as explained below.
+OpenShift cluster deployed with OVNKubernetes CNI can be migrated to Cilium EE (1.19+) CNI using the automated workflow as explained below.
 
 ## Requirements
 
+- Isovalent registry access [configured](../IEP.md)
 - cluster with ssh access and management ip node defined. Refer to [cluster access](../Access.md) for details
-
-```
-# iserver.py get ocp connector --cluster bm1
-
-+---------+--------+------------+----------------+---------------+
-| Cluster | Domain | Kubeconfig | SSH Public Key | Management IP |
-+---------+--------+------------+----------------+---------------+
-| bm1     | local  | ✓          | ✓              | 10.10.10.10   |
-+---------+--------+------------+----------------+---------------+ 
-```
-
 - OVNKubernetes CNI
-
-```
-# iserver get k8s cni --cluster bm1
-
-+------------------+---------------+---------------------+---------------+
-| CNI Network Type | Cluster CIDR  | Cluster Host Prefix | Service CIDR  |
-+------------------+---------------+---------------------+---------------+
-| OVNKubernetes    | 10.128.0.0/14 | 23                  | 172.30.0.0/16 |
-+------------------+---------------+---------------------+---------------+
-```
-
 - all cluster operators available
-
-```
-# iserver get k8s co --cluster bm1
-
-+----+------------------------------------------+---------+----------------+-----------+-------------+----------+-------------+--------+-----+
-| ID | Cluster Operator                         | Version | Owner          | Available | Progressing | Degraded | Upgradeable | Since  | Age |
-+----+------------------------------------------+---------+----------------+-----------+-------------+----------+-------------+--------+-----+
-| 1  | authentication                           | 4.18.9  | ClusterVersion | ✓         | ✓           | ✓        | ✓           | 23h20m | 4d  |
-|    |                                          |         | version        |           |             |          |             |        |     |
-+----+------------------------------------------+---------+----------------+-----------+-------------+----------+-------------+--------+-----+
-| 34 | storage                                  | 4.18.9  | ClusterVersion | ✓         | ✓           | ✓        | ✓           | 4d     | 4d  |
-|    |                                          |         | version        |           |             |          |             |        |     |
-+----+------------------------------------------+---------+----------------+-----------+-------------+----------+-------------+--------+-----+
-
-All cluster operators available: yes
-```
 
 ## Configurable options
 
@@ -58,6 +23,7 @@ All cluster operators available: yes
   --manifest TEXT        Manifest directory
   --start INTEGER        Starting step  [default: 1]
   --stop INTEGER         Ending step  [default: 10]
+  --approve              Approve cilium install plan
   --no-reload            Disable auto-reload in case of failed mcp-triggered restart
   --no-confirm           Confirmation mode
 ```
@@ -82,18 +48,22 @@ $ cilium status -n cilium
  \__/¯¯\__/    Hubble Relay:       disabled
     \__/       ClusterMesh:        disabled
 
-DaemonSet              cilium                   Desired: 1, Ready: 1/1, Available: 1/1
-DaemonSet              cilium-envoy             Desired: 1, Ready: 1/1, Available: 1/1
-Deployment             cilium-operator          Desired: 1, Ready: 1/1, Available: 1/1
-Containers:            cilium                   Running: 1
-                       cilium-envoy             Running: 1
-                       cilium-operator          Running: 1
-                       clustermesh-apiserver
-                       hubble-relay
-Cluster Pods:          102/104 managed by Cilium
+DaemonSet              cilium                   Desired: 3, Ready: 3/3, Available: 3/3
+DaemonSet              cilium-envoy             Desired: 3, Ready: 3/3, Available: 3/3
+Deployment             cilium-operator          Desired: 2, Ready: 2/2, Available: 2/2
+Containers:            cilium                   Running: 3
+                       cilium-envoy             Running: 3
+                       cilium-operator          Running: 2
+                       clustermesh-apiserver    
+                       hubble-relay             
+Cluster Pods:          115/115 managed by Cilium
+Helm chart version:    
+Image versions         cilium             .../cilium-ubi:v1.19.5-cee.1@sha256:...: 3
+                       cilium-envoy       .../cilium-envoy-ubi:v1.19.5-cee.1@sha256:...: 3
+                       cilium-operator    .../operator-generic-ubi:v1.19.5-cee.1@sha256:...: 2
 ```
 
-## Workflow
+## Example
 
 ```
 # iserver set ocp cni \
@@ -105,20 +75,29 @@ Cluster Pods:          102/104 managed by Cilium
   --no-confirm
 ```
 
-Full output: [SNO](./output-sno.md), [3 node](./output-3node.md)
+Refer to full output: 
+- [Single Node OpenShift (SNO) cluster](./output-sno.md)
+- [3-node OpenShift cluster](./output-3node.md)
 
-Step | Intent | Link
--- | -- | --
-1 | Check cluster state and input parameters | [Link](./step1.md)
-2 | Disable cluster network operator | [Link](./step2.md)
-3 | Change default CNI | [Link](./step3.md)
-4 | Deploy Cilium | [Link](./step4.md)
-5 | Re-enable OpenShift operator management | [Link](./step5.md)
-6 | Restart cluster | [Link](./step6.md)
-7 | Wait cluster ready | [Link](./step7.md)
-8 | Post migration | [Link](./step8.md)
-9 | Cluster restart | [Link](./step9.md)
+>[!CAUTION]
+>The time-per-step was collected in a specific lab setup on 3 node cluster. Your results may be different especially for [step6](./step6.md) depending on the number of cluster nodes and [step4](./step4.md) depending on the cilium image download time
+
+Step | Intent | Link | ETA
+-- | -- | -- | --
+1 | Check cluster state and input parameters | [Link](./step1.md) | 5s
+2 | Disable cluster network operator | [Link](./step2.md) | 10s
+3 | Change default CNI | [Link](./step3.md) | 5s
+4 | Deploy Cilium | [Link](./step4.md) | 5min
+5 | Re-enable OpenShift operator management | [Link](./step5.md) | 1min
+6 | Machine Config Operator controlled cluster restart | [Link](./step6.md) | 35min
+7 | Wait cluster ready | [Link](./step7.md) | 1min
+8 | Post migration | [Link](./step8.md) | 2min
+9 | Cluster restart | [Link](./step9.md) | 5min
 
 Note: check for possibility of manual node reboot in [step6](./step6.md)
+
+## Use cases
+
+- [OVN Localnet to Cilium Private Network](./kb/localnet-to-privnet/README.md)
 
 [[Back]](../Operations.md)

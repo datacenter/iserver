@@ -1,5 +1,7 @@
 # Grafana Operator - Delete instance
 
+[[Back]](./README.md)
+
 ## Workflow
 
 - delete data source (if any)

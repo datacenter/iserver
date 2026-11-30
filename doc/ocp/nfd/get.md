@@ -1,6 +1,6 @@
 # Node Feature Discovery Operator - Get
 
-[[Back]](./README.md) [[Next]](./create_operator.md) [[Prev]](./delete_task.md)
+[[Back]](./README.md)
 
 ## HowTo
 
@@ -36,4 +36,4 @@ State
 - no annotation    : ---
 ```
 
-[[Back]](./README.md) [[Next]](./create_operator.md) [[Prev]](./delete_task.md)
+[[Back]](./README.md)

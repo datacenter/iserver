@@ -81,7 +81,7 @@ metadata:
 spec:
   automountServiceAccountToken: true
   containers:
-  - image: quay.io/cilium/hubble-ui:v0.13.3...
+  - image: ...
     imagePullPolicy: IfNotPresent
     livenessProbe:
       failureThreshold: 3
@@ -125,7 +125,7 @@ spec:
       value: "8090"
     - name: FLOWS_API_ADDR
       value: hubble-relay:80
-    image: quay.io/cilium/hubble-ui-backend:v0.13.3...
+    image: ...
     imagePullPolicy: IfNotPresent
     name: backend
     ports:
@@ -220,8 +220,8 @@ status:
     type: PodScheduled
   containerStatuses:
   - containerID: cri-o://4a722a5996c898c3a849f35596200ac13ea9bbbf2cc98e4ce1124c47cc82f83e
-    image: quay.io/cilium/hubble-ui-backend...
-    imageID: quay.io/cilium/hubble-ui-backend...
+    image: ...
+    imageID: ...
     lastState: {}
     name: backend
     ready: true
@@ -236,8 +236,8 @@ status:
       readOnly: true
       recursiveReadOnly: Disabled
   - containerID: cri-o://857e4cf62450c78a183d310faebe9f2d7ddf752e6a72ea3d1b8001b59f0117e3
-    image: quay.io/cilium/hubble-ui...
-    imageID: quay.io/cilium/hubble-ui...
+    image: ...
+    imageID: ...
     lastState: {}
     name: frontend
     ready: true

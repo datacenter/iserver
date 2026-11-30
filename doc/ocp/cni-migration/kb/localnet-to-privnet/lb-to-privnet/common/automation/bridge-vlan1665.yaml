@@ -1,0 +1,16 @@
+apiVersion: nmstate.io/v1
+kind: NodeNetworkConfigurationPolicy
+metadata:
+  name: bridge-over-ens9f0-1665
+spec:
+  desiredState:
+    interfaces:
+    - name: br-ens9f0-1665
+      type: linux-bridge
+      state: up
+      bridge:
+        options:
+          stp:
+            enabled: false
+        port:
+          - name: ens9f0.1665

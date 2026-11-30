@@ -1,5 +1,7 @@
 # OpenShift Data Foundation (ODF) - Create Operator
 
+[[Back]](./README.md)
+
 ## Workflow
 
 - delete subscription
@@ -21,7 +23,7 @@ No odf cluster expected
 ## Example
 
 ```
-python.exe .\iserver.py delete ocp odf --mode operator   
+# iserver delete ocp odf --mode operator   
 
 OpenShift Workflow - OpenShift Data Foundation (ODF) Operator - Delete Operator
 ===============================================================================

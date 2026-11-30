@@ -1,5 +1,7 @@
 # Grafana Operator - Delete Operator
 
+[[Back]](./README.md)
+
 ## Workflow
 
 - delete grafana operator subscription

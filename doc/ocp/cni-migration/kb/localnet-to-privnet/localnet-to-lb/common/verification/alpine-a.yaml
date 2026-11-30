@@ -1,0 +1,55 @@
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: alpine-a
+  namespace: tenant-a
+spec:
+  running: true
+  template:
+    metadata:
+      labels:
+        kubevirt.io/domain: alpine-a
+    spec:
+      domain:
+        cpu:
+          cores: 1
+        resources:
+          requests:
+            memory: 256Mi
+        devices:
+          disks:
+            - name: containerdisk
+              disk:
+                bus: virtio
+            - name: cloudinitdisk
+              disk:
+                bus: virtio
+          interfaces:
+            - name: default
+              masquerade: {}
+            - name: net1
+              bridge: {}
+      networks:
+        - name: default
+          pod: {}
+        - name: net1
+          multus:
+            networkName: cudn-1
+      volumes:
+        - name: containerdisk
+          containerDisk:
+            image: quay.io/kubevirt/alpine-with-test-tooling-container-disk:v1.8.2
+        - name: cloudinitdisk
+          cloudInitNoCloud:
+            userData: |
+              #cloud-config
+              password: ...
+              chpasswd: { expire: False }
+              manage_etc_hosts: true
+            networkData: |
+              version: 2
+              ethernets:
+                eth0:
+                  dhcp4: true
+                eth1:
+                  addresses: [ 64.64.64.152/24 ]

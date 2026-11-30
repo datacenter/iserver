@@ -1,0 +1,70 @@
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: fedora-a
+  namespace: tenant-a
+spec:
+  running: true
+  template:
+    metadata:
+      labels:
+        kubevirt.io/domain: fedora-a
+    spec:
+      domain:
+        cpu:
+          cores: 2
+        resources:
+          requests:
+            memory: 4Gi
+        devices:
+          disks:
+            - name: rootdisk
+              disk:
+                bus: virtio
+            - name: cloudinitdisk
+              disk:
+                bus: virtio
+          interfaces:
+            - name: default
+              masquerade: {}
+            - name: net1
+              bridge: {}
+      networks:
+        - name: default
+          pod: {}
+        - name: net1
+          multus:
+            networkName: br-ens9f0-1664
+      volumes:
+        - name: rootdisk
+          dataVolume:
+            name: fedora9-rootdisk
+        - name: cloudinitdisk
+          cloudInitNoCloud:
+            userData: |
+              #cloud-config
+              user: cloud-user
+              password: ...
+              chpasswd: { expire: False }
+            networkData: |
+              version: 2
+              ethernets:
+                enp2s0:
+                  dhcp4: false
+                  addresses:
+                    - 64.64.64.151/24
+  dataVolumeTemplates:
+    - metadata:
+        name: fedora9-rootdisk
+      spec:
+        sourceRef:
+          kind: DataSource
+          name: fedora
+          namespace: openshift-virtualization-os-images
+        storage:
+          storageClassName: nfs-csi
+          accessModes:
+          - ReadWriteMany
+          resources:
+            requests:
+              storage: 30Gi

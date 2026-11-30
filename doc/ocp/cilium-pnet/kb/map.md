@@ -14,6 +14,7 @@ kubectl exec -ti ds/cilium -n cilium -c cilium-agent -- cilium-dbg shell
 | `db/show privnet-dhcp-leases` | Show DHCP leases with renewal/expiry times |
 | `db/show privnet-local-workloads` | Show local workloads with PrivNet/PIP mappings |
 | `db/show privnet-inbs` | Show connected INB instances and their health/role |
+| `db/show privnet-node-attachments` | Show local access node attachments |
 | `privnet/status` | Show overall PrivNet status including INB HA state |
 
 [[Back]](../README.md) [[iserver-way]](../get_map.md) [[Next]](./crd.md)

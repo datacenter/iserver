@@ -1,5 +1,7 @@
 # NVIDIA GPU Operator - Delete monitoring dashboard
 
+[[Back]](./README.md)
+
 ## Workflow
 
 Delete GPU monitoring dashboard that is stored in Config Map object.
@@ -18,36 +20,12 @@ None
 ## Example
 
 ```
-# iserver delete ocp gpu --mode dashboard
+# iserver delete ocp gpu --cluster bm1 --mode dashboard
 
 OpenShift Workflow - GPU Operator - Delete DCGM Dashboard
 =========================================================
 
-Workflow Parameters
--------------------
-{
-    "cluster": "bm1",
-    "check-verbose": true,
-    "namespace": "nvidia-gpu-operator",
-    "name": "gpu-operator-certified",
-    "operator-group-name": "gpu-operator-group",
-    "delete-namespace": true,
-    "monitoring": {
-        "dashboard_url": "https://github.com/NVIDIA/dcgm-exporter/raw/main/grafana/dcgm-exporter-dashboard.json",
-        "dashboard_namespace": "openshift-config-managed",
-        "dashboard_name": "nvidia-dcgm-exporter-dashboard",
-        "admin": true,
-        "developer": false
-    }
-}
-
-
-OpenShift Cluster
------------------
-- cluster: bm1 [domain:local]
-- api [C:\Users\user\.itool\ocp-clusters\bm1\kubeconfig]: ok
-- dns resolution: ok
-
+OpenShift Cluster: bm1
 
 Delete Config Map
 -----------------
@@ -57,6 +35,12 @@ Delete Config Map
 
 Completed tasks
 - GPU Monitoring Dashboard deleted
+
++----+----------------+-------+------------------+---------+---------+--------------+
+| ID | Target         | Scope | Workflow         | Changes | Success | Duration [s] |
++----+----------------+-------+------------------+---------+---------+--------------+
+| 1  | ocp:bm1        | gpu   | delete dashboard | 1       | ✓       | 2            | 
++----+----------------+-------+------------------+---------+---------+--------------+
 ```
 
 [[Back]](./README.md)

@@ -199,7 +199,7 @@ spec:
     - serve
     command:
     - hubble-relay
-    image: quay.io/isovalent-dev/...
+    image: ...
     imagePullPolicy: IfNotPresent
     livenessProbe:
       failureThreshold: 12
@@ -306,8 +306,8 @@ status:
     type: PodScheduled
   containerStatuses:
   - containerID: cri-o://ca7ca8f83dd8c52665505c55b67983a7d735660be7206c26b8d9ab48cc25c5bc
-    image: quay.io/isovalent-dev/hubble-relay-ubi-ci...
-    imageID: quay.io/isovalent-dev/hubble-relay-ubi-ci...
+    image: ...
+    imageID: ...
     lastState: {}
     name: hubble-relay
     ready: true

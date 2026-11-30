@@ -15,23 +15,6 @@
 
 None
 
-## Expected outcome
-
-```
-$ cilium status -n cilium
-    /¯¯\
- /¯¯\__/¯¯\    Cilium:             OK
- \__/¯¯\__/    Operator:           OK
- /¯¯\__/¯¯\    Envoy DaemonSet:    OK
- \__/¯¯\__/    Hubble Relay:       disabled
-    \__/       ClusterMesh:        disabled
-```
-
-```
-$ cilium clustermesh status -n cilium
-⚠️  Cluster not configured for clustermesh, use '--set cluster.id' and '--set cluster.name' with 'cilium install'
-```
-
 ## Configurable options
 
 ```
@@ -39,62 +22,16 @@ $ cilium clustermesh status -n cilium
   --cluster TEXT     Cluster Name
 ```
 
-## Non-configurable defaults
-
-```
-{
-    "namespace": "cilium",
-    "package": "clife",
-    "secret": "cilium-ca-root",
-    "certificate": "cilium-ocp",
-    "certificate-admin": "clustermesh-apiserver-admin-cert",
-    "certificate-remote": "clustermesh-apiserver-remote-cert",
-    "certificate-server": "clustermesh-apiserver-server-cert"
-}
-```
-
 ## Example
 
 ```
 # iserver delete ocp cilium mesh --cluster bm1 --mode feature --no-confirm
 
-
-OpenShift Workflow - Cilium - Disable Cluster Mesh
+OpenShift Workflow - Cilium Cluster Mesh - Disable
 ==================================================
 
-Workflow Parameters
--------------------
-{
-    "cluster": "bm1",
-    "check-verbose": true,
-    "namespace": "cilium",
-    "package": "clife",
-    "secret": "cilium-ca-root",
-    "certificate": "cilium-ocp",
-    "certificate-admin": "clustermesh-apiserver-admin-cert",
-    "certificate-remote": "clustermesh-apiserver-remote-cert",
-    "certificate-server": "clustermesh-apiserver-server-cert"
-}
-
-
-OpenShift Cluster
------------------
-- cluster: bm1 [domain:*****]
-- api [*****]: ok
-- dns resolution: ok
-
-
-
-Operator
---------
-- subscription          : cilium/clife
-- package               : openshift-marketplace/certified-operators/clife
-- channel               : 1.17
-- install plan          : cilium/install-v6tpt
-- install plan approved : ✓
-- installed csv         : clife.v1.17.9-cee.1
-- latest_csv            : ✓
-
+OpenShift Cluster: bm1
+Cilium cni found
 
 Cluster mesh will be disabled
 - spec.cluster.id deleted
@@ -104,94 +41,143 @@ Cluster mesh will be disabled
 
 Cilium config update
 --------------------
-CiliumConfig CRD patched
-Take a nap to detect automatic deployment restart...
-Automatic pods rollout detected
+~~~
+apiVersion: cilium.io/v1alpha1
+kind: CiliumConfig
+metadata:
+  labels:
+    app.kubernetes.io/name: clife
+  name: ciliumconfig
+  resourceVersion: '4697600'
+spec:
+  clusterHealthPort: 9940
+  cni:
+    binPath: /var/lib/cni/bin
+    chainingMode: none
+    confPath: /var/run/multus/cni/net.d
+    exclusive: false
+  enterprise:
+    featureGate:
+      approved:
+      - CNIChainingMode
+      - PrivateNetworks
+    privateNetworks:
+      enabled: true
+  hubble:
+    enabled: true
+  ipam:
+    mode: cluster-pool
+    operator:
+      clusterPoolIPv4MaskSize: 23
+      clusterPoolIPv4PodCIDRList:
+      - 10.128.0.0/14
+  kubeProxyReplacement: true
+  operator:
+    prometheus:
+      enabled: true
+      serviceMonitor:
+        enabled: true
+    replicas: 1
+  prometheus:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+  securityContext:
+    privileged: true
+  sessionAffinity: true
+  tunnelPort: 4789
+~~~
+CiliumConfig CRD replaced
+Cilium configuration valid
+Forced agent reload
+Forced operator reload
+
+Patch Deployment
+----------------
+- namespace: cilium
+- name: cilium-operator
+
+~~~
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cilium-operator
+  namespace: cilium
+spec:
+  template:
+    metadata:
+      annotations:
+        kubectl.kubernetes.io/restartedAt: '2026-10-27T15:49:35.044839Z'
+~~~
+Deployment [cilium/cilium-operator] patched
+Daemon set [cilium/cilium] patch successful
 
 Wait for Cilium resources
 -------------------------
-- pod: cilium-4dghb
-- pod: cilium-72gb8
-- pod: cilium-envoy-7c2z7
-- pod: cilium-envoy-sm8bk
-- pod: cilium-envoy-th29g
-- pod: cilium-operator-7fbd986d87-2chzc
-- pod: cilium-operator-7fbd986d87-89htm
-- pod: cilium-sz4qd
-- pod: clife-controller-manager-7b4dd4bb46-nslcj
+- pod: cilium-c5z89
+- pod: cilium-envoy-wnf6t
+- pod: cilium-operator-c96d7b445-l2vhk
+- pod: clife-controller-manager-dc588845d-n4tv8
 - deployment: cilium-operator
 - deployment: clife-controller-manager
 
 Delete Certificate
 ------------------
 - namespace: cilium
-- name: cilium-ocp
-- wait for no certificate
-
-Delete Issuer
--------------
-- namespace: cilium
-- name: cilium
-- wait for no issuer
-
-Delete Issuer
--------------
-- namespace: cilium
-- name: cilium-ca-root
-- wait for no issuer
-
-Delete Certificate
-------------------
-- namespace: cilium
 - name: clustermesh-apiserver-admin-cert
-- wait for no certificate
+- deleted
+Wait for no Certificate cilium/clustermesh-apiserver-admin-cert [timeout:60s]
 
 Delete Certificate
 ------------------
 - namespace: cilium
 - name: clustermesh-apiserver-remote-cert
-- wait for no certificate
+- deleted
+Wait for no Certificate cilium/clustermesh-apiserver-remote-cert [timeout:60s]
 
 Delete Certificate
 ------------------
 - namespace: cilium
 - name: clustermesh-apiserver-server-cert
-- wait for no certificate
-
-Delete Secret
--------------
-- namespace: cilium
-- name: cilium-ca-root
-- wait for no secret
-
-Delete Secret
--------------
-- namespace: cilium
-- name: cilium-ocp
-- wait for no secret
+- deleted
+Wait for no Certificate cilium/clustermesh-apiserver-server-cert [timeout:60s]
 
 Delete Secret
 -------------
 - namespace: cilium
 - name: clustermesh-apiserver-admin-cert
-- wait for no secret
+- deleted
+Wait for no Secret cilium/clustermesh-apiserver-admin-cert [timeout:60s]
 
 Delete Secret
 -------------
 - namespace: cilium
 - name: clustermesh-apiserver-remote-cert
-- wait for no secret
+- deleted
+Wait for no Secret cilium/clustermesh-apiserver-remote-cert [timeout:60s]
 
 Delete Secret
 -------------
 - namespace: cilium
 - name: clustermesh-apiserver-server-cert
-- wait for no secret
+- deleted
+Wait for no Secret cilium/clustermesh-apiserver-server-cert [timeout:60s]
+
+Delete Config Map
+-----------------
+- namespace: cilium
+- name: clustermesh-remote-users
+- wait for no config map
 
 Completed tasks
 - Cluster mesh disabled
 - Certificate manager resources deleted
-- Root CA and certificate manager secrets deleted
+
++----+---------+-------------+----------------+---------+---------+--------------+
+| ID | Target  | Scope       | Workflow       | Changes | Success | Duration [s] |
++----+---------+-------------+----------------+---------+---------+--------------+
+| 1  | ocp:bm1 | cilium-mesh | delete feature | 10      | ✓       | 47           | 
++----+---------+-------------+----------------+---------+---------+--------------+
 ```
 
 [[Back]](./README.md)

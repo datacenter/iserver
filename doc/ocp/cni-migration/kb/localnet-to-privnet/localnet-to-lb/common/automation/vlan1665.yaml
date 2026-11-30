@@ -1,0 +1,13 @@
+apiVersion: nmstate.io/v1
+kind: NodeNetworkConfigurationPolicy
+metadata:
+  name: vlan1665
+spec:
+  desiredState:
+    interfaces:
+    - name: ens9f0.1665
+      state: up
+      type: vlan
+      vlan:
+        base-iface: ens9f0
+        id: 1665

@@ -1,6 +1,6 @@
 # Cilium EE migration workflow
 
-[[Back]](./step2.md) [[Next]](./step4.md)
+[[Back]](./README.md) [[Previous]](./step2.md) [[Next]](./step4.md)
 
 ## Step 3: Change default CNI
 
@@ -52,7 +52,7 @@ spec:
   clusterNetwork:
   - cidr: 10.253.0.0/16
     hostPrefix: 24
-  defaultNetowkr:
+  defaultNetwork:
     type: Cilium
   deployKubeProxy: false
 status: null
@@ -62,4 +62,4 @@ Continue [Y/N]? y
 Patch successful
 ```
 
-[[Back]](./step2.md) [[Next]](./step4.md)
+[[Back]](./README.md) [[Previous]](./step2.md) [[Next]](./step4.md)

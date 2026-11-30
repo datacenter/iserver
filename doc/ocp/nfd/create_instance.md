@@ -1,6 +1,6 @@
 # Node Feature Discovery Operator - Create Instance
 
-[[Back]](./README.md) [[Next]](./create_all.md) [[Prev]](./create_operator.md)
+[[Back]](./README.md)
 
 ## HowTo
 
@@ -201,4 +201,4 @@ Completed tasks
 +----+---------+-------+-----------------+---------+---------+--------------+
 ```
 
-[[Back]](./README.md) [[Next]](./create_all.md) [[Prev]](./create_operator.md)
+[[Back]](./README.md)

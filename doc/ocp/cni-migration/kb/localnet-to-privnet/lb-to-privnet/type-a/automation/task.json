@@ -1,0 +1,17 @@
+[
+    {
+        "ocp-net-migrate": {
+            "lb-to-pnet-a": {
+                "upstream": ["ens9f0.1664", "ens9f0.1665"],
+                "pnet4": ["64.64.64.254/24", "65.65.65.254/24"],
+                "map": {
+                    "tenant-a/alpine-a": "64.64.64.152",
+                    "tenant-a/fedora-a": "64.64.64.151",
+                    "tenant-a/c8kv-a": "64.64.64.150,65.65.65.150",
+                    "tenant-b/alpine-b": "65.65.65.152",
+                    "tenant-b/fedora-b": "65.65.65.151"
+                }
+            }
+        }
+    }
+]

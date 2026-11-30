@@ -1,0 +1,15 @@
+apiVersion: isovalent.com/v1alpha1
+kind: ClusterwidePrivateNetwork
+metadata:
+  name: blue
+spec:
+  networkAttachmentDefinitions:
+    namespaceSelector:
+      matchExpressions:
+      - key: kubernetes.io/metadata.name
+        operator: In
+        values:
+        - tenant-a
+  subnets:
+  - cidrv4: 10.10.10.0/24
+    name: subnet-0

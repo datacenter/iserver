@@ -1,5 +1,7 @@
 # NVIDIA GPU Operator - Delete Policy
 
+[[Back]](./README.md)
+
 ## Workflow
 
 Delete cluster policy object.
@@ -18,44 +20,36 @@ Monitoring dashboard must not exist.
 ## Example
 
 ```
-# iserver delete ocp gpu --mode policy
+# iserver delete ocp gpu --cluster bm1 --mode policy
 
 OpenShift Workflow - GPU Operator - Delete NVIDIA Cluster Policy
 ================================================================
 
-Workflow Parameters
--------------------
-{
-    "cluster": "bm1",
-    "check-verbose": true,
-    "namespace": "nvidia-gpu-operator",
-    "name": "gpu-operator-certified",
-    "operator-group-name": "gpu-operator-group",
-    "delete-namespace": true,
-    "monitoring": {
-        "dashboard_url": "https://github.com/NVIDIA/dcgm-exporter/raw/main/grafana/dcgm-exporter-dashboard.json",
-        "dashboard_namespace": "openshift-config-managed",
-        "dashboard_name": "nvidia-dcgm-exporter-dashboard",
-        "admin": true,
-        "developer": false
-    }
-}
-
-
-OpenShift Cluster
------------------
-- cluster: bm1 [domain:local]
-- api [C:\Users\user\.itool\ocp-clusters\bm1\kubeconfig]: ok
-- dns resolution: ok
-
+OpenShift Cluster: bm1
 
 Delete Cluster Policy
 ---------------------
 - name: gpu-cluster-policy
 - wait for no cluster policy
+- wait for no daemon set nvidia-gpu-operator/gpu-feature-discovery
+- wait for no daemon set nvidia-gpu-operator/nvidia-container-toolkit-daemonset
+- wait for no daemon set nvidia-gpu-operator/nvidia-dcgm
+- wait for no daemon set nvidia-gpu-operator/nvidia-dcgm-exporter
+- wait for no daemon set nvidia-gpu-operator/nvidia-device-plugin-daemonset
+- wait for no daemon set nvidia-gpu-operator/nvidia-device-plugin-mps-control-daemon
+- wait for no daemon set nvidia-gpu-operator/nvidia-driver-daemonset-9.8.20261023-0
+- wait for no daemon set nvidia-gpu-operator/nvidia-mig-manager
+- wait for no daemon set nvidia-gpu-operator/nvidia-node-status-exporter
+- wait for no daemon set nvidia-gpu-operator/nvidia-operator-validator
 
 Completed tasks
 - NVIDIA Cluster Policy deleted
+
++----+----------------+-------+---------------+---------+---------+--------------+
+| ID | Target         | Scope | Workflow      | Changes | Success | Duration [s] |
++----+----------------+-------+---------------+---------+---------+--------------+
+| 1  | ocp:bm1        | gpu   | delete policy | 1       | ✓       | 17           | 
++----+----------------+-------+---------------+---------+---------+--------------+
 ```
 
 [[Back]](./README.md)

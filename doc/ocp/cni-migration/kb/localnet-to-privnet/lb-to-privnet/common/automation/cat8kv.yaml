@@ -1,0 +1,106 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: c8kv-a-day0
+  namespace: tenant-a
+data:
+  iosxe_config.txt: |-
+    hostname c8kv-a
+    ip domain name domain.com
+    aaa new-model
+    aaa authentication login default local
+    aaa authorization exec default local
+    username admin privilege 15 secret password
+    no ip http secure-server
+    crypto key generate rsa modulus 2048
+    ip ssh version 2
+    interface GigabitEthernet1
+      ip address dhcp
+      no shutdown
+    interface GigabitEthernet2
+      ip address 64.64.64.150 255.255.255.0
+      no shutdown
+    interface GigabitEthernet3
+      ip address 65.65.65.150 255.255.255.0
+      no shutdown
+    ip http secure-server
+    line con 0
+      length 0
+    line vty 0 4
+      length 0
+---
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: c8kv-a
+  namespace: tenant-a
+spec:
+  dataVolumeTemplates:
+  - apiVersion: cdi.kubevirt.io/v1beta1
+    kind: DataVolume
+    metadata:
+      name: c8kv-a
+      namespace: tenant-a
+    spec:
+      pvc:
+        accessModes:
+        - ReadWriteOnce
+        resources:
+          requests:
+            storage: 10Gi
+        storageClassName: lvms-vg1
+        volumeMode: Block
+      source:
+        http:
+          url: http://10.10.10.10:8080/c8000v-universalk9_8G_serial.17.06.05.qcow2
+  runStrategy: Always
+  template:
+    metadata:
+      labels:
+        app: c8kv-a
+        kubevirt.io/domain: c8kv-a
+    spec:
+      domain:
+        cpu:
+          cores: 1
+          sockets: 1
+          threads: 1
+        devices:
+          disks:
+          - disk:
+              bus: virtio
+            name: rootdisk
+          - cdrom:
+              bus: sata
+              readyOnly: true
+            name: day0
+          interfaces:
+          - masquerade: {}
+            name: default
+          - bridge: {}
+            name: net1
+          - bridge: {}
+            name: net2
+          rng: {}
+        resources:
+          requests:
+            memory: 4Gi
+      hostname: c8kv-a
+      networks:
+      - name: default
+        pod: {}
+      - multus:
+          networkName: br-ens9f0-1664
+        name: net1
+      - multus:
+          networkName: br-ens9f0-1665
+        name: net2
+      volumes:
+      - dataVolume:
+          name: c8kv-a
+          namespace: tenant-a
+        name: rootdisk
+      - configMap:
+          name: c8kv-a-day0
+          namespace: tenant-a
+        name: day0

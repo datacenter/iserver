@@ -238,7 +238,7 @@ spec:
   clusterNetwork:
   - cidr: 10.253.0.0/16
     hostPrefix: 24
-  defaultNetowkr:
+  defaultNetwork:
     type: Cilium
   deployKubeProxy: false
 status: null

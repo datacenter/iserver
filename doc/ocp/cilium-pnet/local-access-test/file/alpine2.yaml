@@ -1,0 +1,65 @@
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: alpine2
+  namespace: tenant-a
+spec:
+  running: true
+  template:
+    metadata:
+      annotations:
+        privnet.isovalent.com/secondary-network-attachments: '[{"network": "blue", "ipv4": "64.64.64.126"}]'
+      labels:
+        kubevirt.io/domain: alpine2
+    spec:
+      domain:
+        cpu:
+          cores: 1
+        resources:
+          requests:
+            memory: 256Mi
+        devices:
+          disks:
+            - name: containerdisk
+              disk:
+                bus: virtio
+            - name: cloudinitdisk
+              disk:
+                bus: virtio
+          interfaces:
+            - name: default
+              masquerade: {}
+            - name: net1
+              bridge: {}
+      networks:
+        - name: default
+          pod: {}
+        - name: net1
+          multus:
+            networkName: blue-subnet-0
+      volumes:
+        - name: containerdisk
+          containerDisk:
+            image: quay.io/kubevirt/alpine-with-test-tooling-container-disk:v1.8.2
+        - name: cloudinitdisk
+          cloudInitNoCloud:
+            userData: |
+              #cloud-config
+              password: ...
+              chpasswd: { expire: False }
+              manage_etc_hosts: true
+              write_files:
+                - path: /etc/udev/rules.d/99-net-hotplug.rules
+                  permissions: '0644'
+                  owner: root:root
+                  content: |
+                    ACTION=="add", SUBSYSTEM=="net", KERNEL=="eth*", RUN+="/sbin/ifup -f $name"
+              runcmd:
+                - udevadm control --reload-rules
+            networkData: |
+              version: 2
+              ethernets:
+                eth0:
+                  dhcp4: true
+                eth1:
+                  addresses: [ 64.64.64.126/24 ]

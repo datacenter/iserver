@@ -1,0 +1,15 @@
+kind: NodeNetworkConfigurationPolicy
+metadata:
+  name: bridge-live-migration
+spec:
+  desiredState:
+    interfaces:
+    - name: br1666
+      type: linux-bridge
+      state: up
+      bridge:
+        options:
+          stp:
+            enabled: false
+        port:
+          - name: bond0.1666

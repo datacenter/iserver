@@ -72,6 +72,7 @@
 - [LVM Storage](./lvm/README.md)
 - [Local Storage](./lso/README.md)
 - [MinIO AIStor](./minio/README.md)
+- [NFS](./nfs/README.md)
 - [ODF](./odf/README.md)
 - [Portworx](./portworx/README.md)
 - [Trident](./trident/README.md)
@@ -107,6 +108,7 @@
 - [Prometheus](./prometheus/README.md)
 - [Grafana](./grafana/README.md)
 - [Splunk](./splunk/README.md)
+- [Loki](./loki/README.md)
 - [Intersight Open Telemetry](./iotel/README.md)
 - [Hubble and Timescape](./cilium-hubble/README.md)
 

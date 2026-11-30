@@ -1,0 +1,9 @@
+apiVersion: isovalent.com/v1alpha1
+kind: PrivateNetworkNodeAttachment
+metadata:
+  name: pnet1-attach
+spec:
+  privateNetworkRef:
+    name: pnet1
+  attachments:
+  - interface: ens9f0.1664

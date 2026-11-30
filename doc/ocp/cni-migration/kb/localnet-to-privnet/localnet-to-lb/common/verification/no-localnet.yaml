@@ -1,0 +1,22 @@
+apiVersion: nmstate.io/v1
+kind: NodeNetworkConfigurationPolicy
+metadata:
+  name: localnet-vlan1664
+spec:
+  desiredState:
+    interfaces:
+    - name: ovs-localnet-1
+      type: ovs-bridge
+      state: absent
+      bridge:
+        allow-extra-patch-ports: true
+        options:
+          stp: false
+          mcast-snooping-enable: true
+        port:
+        - name: ens9f0.1664
+    ovn:
+      bridge-mappings:
+      - localnet: localnet-1
+        bridge: ovs-localnet-1
+        state: absent

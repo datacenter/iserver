@@ -1,6 +1,6 @@
 # Cilium EE migration workflow
 
-[[Back]](./step3.md) [[Next]](./step5.md)
+[[Back]](./README.md) [[Previous]](./step3.md) [[Next]](./step5.md)
 
 ## Step 4: Deploy Cilium
 
@@ -271,4 +271,4 @@ Take a nap...
 +-------------------------------------------+-------+---------+--------------------+-------+-----------------------------+----------------+-----+-----+----------+
 ```
 
-[[Back]](./step3.md) [[Next]](./step5.md)
+[[Back]](./README.md) [[Previous]](./step3.md) [[Next]](./step5.md)

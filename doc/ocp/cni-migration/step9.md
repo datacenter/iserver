@@ -1,6 +1,6 @@
 # Cilium EE migration workflow
 
-[[Back]](./step8.md) [[Next]](./README.md)
+[[Back]](./README.md) [[Previous]](./step8.md)
 
 ## Step 9: Cluster restart
 
@@ -267,4 +267,4 @@ Cluster Pods:          102/104 managed by Cilium
 ~~~
 ```
 
-[[Back]](./step8.md) [[Next]](./README.md)
+[[Back]](./README.md) [[Previous]](./step8.md)

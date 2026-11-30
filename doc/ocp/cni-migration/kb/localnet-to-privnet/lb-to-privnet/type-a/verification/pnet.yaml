@@ -1,0 +1,15 @@
+apiVersion: isovalent.com/v1alpha1
+kind: ClusterwidePrivateNetwork
+metadata:
+  name: pnet1
+spec:
+  subnets:
+  - name: subnet-0
+    cidrv4: 64.64.64.0/24
+    routes:
+    - destination: 0.0.0.0/0
+      gateway: 64.64.64.254
+  networkAttachmentDefinitions:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: tenant-a

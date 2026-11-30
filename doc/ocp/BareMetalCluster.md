@@ -42,7 +42,7 @@ Post-installation [tasks](./Tasks.md) can be defined in tasks.json file.
 ### Cilium CNI
 
 >[!CAUTION]
->Remember to [configure](./IEP.md) Isovalent Registry Access. Even if manifests are prepared manually. OpenShift installer will generate registry access token and modify `pullSecret` automatically.
+>Remember to [configure](./IEP.md) Isovalent Registry Access. Even if manifests are prepared manually. OpenShift installer will generate registry access token and modify `pullSecret` automatically. Alterntatively provide registry access token. see beloew for details.
 
 Cilium requires custom manifests to be downloaded-and-unpacked into `manifests` directory e.g.
 
@@ -62,11 +62,25 @@ Alternatively, specify Cilium version in cluster.json. In such case manifests ar
     }
 ```
 
+Manifest downladed is triggered unless manifests directory contains yaml file with `kind: CiliumConfig` 
+
 There is no need to modify the Cilium manifests. By default [auto-fixups](./bm/cilium_fixup.md) will handle cidr and operator replica count. However, if you prefer to make changes manually and block automatic fixups then do 
 
 ```json
     "cilium": {
         "manage": false
+    }
+```
+
+If you do not have isovalent registry access configured or you prefer to use pre-staged access token, define registry access e.g.,
+
+```json
+    "cilium": {
+        "registry": {
+            "server": "isovalent.com",
+            "username": "user",
+            "token": "base64-encoded user:token value"
+        }
     }
 ```
 

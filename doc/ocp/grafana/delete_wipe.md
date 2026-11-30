@@ -1,5 +1,7 @@
 # Grafana Operator - Delete grafana resources
 
+[[Back]](./README.md)
+
 ## Workflow
 
 Delete grafana-related resources

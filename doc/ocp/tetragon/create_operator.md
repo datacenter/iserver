@@ -71,7 +71,7 @@ CatalogSource secret data
 ~~~
 {
     "auths": {
-        "artifactory.devhub-cloud.cisco.com": {
+        "repository-address": {
             "username": "userid",
             "password": "bbb",
             "auth": "base64 endoced userid:bbb"
@@ -110,7 +110,7 @@ metadata:
   name: tetragon-catalog
   namespace: tetragon
 spec:
-  image: artifactory.devhub-cloud.cisco.com/isovalent-iep-docker-local/tetragon-operator-index:v0.0.1
+  image: ...
   secrets:
   - isovalent-registry
   sourceType: grpc

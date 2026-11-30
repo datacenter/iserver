@@ -1,0 +1,13 @@
+apiVersion: nmstate.io/v1
+kind: NodeNetworkConfigurationPolicy
+metadata:
+  name: vlan1666
+spec:
+  desiredState:
+    interfaces:
+    - name: bond0.1666
+      state: up
+      type: vlan
+      vlan:
+        base-iface: bond0
+        id: 1666

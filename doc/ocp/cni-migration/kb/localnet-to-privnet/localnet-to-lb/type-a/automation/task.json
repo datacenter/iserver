@@ -1,0 +1,9 @@
+[
+    {
+        "ocp-net-migrate": {
+            "lnet-to-lb-a": {
+                "upstream": ["ens9f0.1664", "ens9f0.1665"]
+            }
+        }
+    }
+]

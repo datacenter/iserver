@@ -9,9 +9,9 @@ Workflow
 ```
 Checking openshift API
 ----------------------
-- API token filename: /home/cisco/.itool/openshift/token
+- API token filename: /home/user/.itool/openshift/token
 - Token file read successful
-- Pull secret filename: /home/cisco/.itool/openshift/pull_secret.txt
+- Pull secret filename: /home/user/.itool/openshift/pull_secret.txt
 - Pull secret file read successful
 - API handler object initialized
 - RedHat Console API connection sucessful

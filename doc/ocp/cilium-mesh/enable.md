@@ -4,53 +4,30 @@
 
 - check cilium cni operator state
 - check current cilium configuration
-- prepare root ca secret
-- prepare certificate manager issuer and certificate resources
 - enable cilium mesh with user provided cluster mesh id, name and node port
 - restart cilium operators and agents
 - wait for cilium resources to be back up
 
 ## Requirements
 
-None
-
-## Expected outcome
-
-```
-$ cilium status -n cilium
-    /¯¯\
- /¯¯\__/¯¯\    Cilium:             OK
- \__/¯¯\__/    Operator:           OK
- /¯¯\__/¯¯\    Envoy DaemonSet:    OK
- \__/¯¯\__/    Hubble Relay:       disabled
-    \__/       ClusterMesh:        OK
-```
+[Certificate manager](../cert-manager/README.md) if API server enabled
 
 ## Configurable options
 
 ```
 # iserver set ocp cilium mesh --mode feature
-  --cluster TEXT            Cluster Name
-  --mesh-id INTEGER         Cluster mesh id
-  --mesh-name TEXT          Cluster mesh name
-  --mesh-port INTEGER       Cluster mesh port
-  --ca-crt TEXT             Root ca crt
-  --ca-key TEXT             Root ca key
-  --no-confirm              Confirmation mode
-```
-
-## Non-configurable defaults
-
-```
-{
-    "namespace": "cilium",
-    "package": "clife",
-    "secret": "cilium-ca-root",
-    "certificate": "cilium-ocp",
-    "certificate-admin": "clustermesh-apiserver-admin-cert",
-    "certificate-remote": "clustermesh-apiserver-remote-cert",
-    "certificate-server": "clustermesh-apiserver-server-cert"
-}
+  --cluster TEXT                  Cluster name
+  --mesh-id INTEGER               Cluster mesh id
+  --mesh-name TEXT                Cluster mesh name
+  --api                           API server enabled
+  --mesh-port INTEGER             Cluster mesh port
+  --replicas INTEGER              Replicas
+  --kv                            API server enabled
+  --auth [cluster|legacy]         Authentication mode  [default: cluster]
+  --issuer TEXT                   Issuer
+  --cluster-issuer TEXT           ClusterIssuer
+  --no-wait                       No-wait for cluster mesh up
+  --no-confirm                    Confirmation mode
 ```
 
 ## Example
@@ -61,131 +38,16 @@ $ cilium status -n cilium
     --mode feature \
     --mesh-id 1 \
     --mesh-name ocp \
+    --api \
     --mesh-port 32379 \
-    --ca-crt C:\tmp\root-ca.crt \
-    --ca-key C:\tmp\root-ca.key \
+    --issuer cilium \
     --no-confirm
 
-OpenShift Workflow - Cilium - Enable Cluster Mesh
+OpenShift Workflow - Cilium Cluster Mesh - Enable
 =================================================
 
-Workflow Parameters
--------------------
-{
-    "cluster": "bm1",
-    "mesh-id": 1,
-    "mesh-name": "ocp",
-    "mesh-port": 32379,
-    "confirmation": false,
-    "root-ca-crt": "user-provided",
-    "root-ca-key": "user-provided",
-    "check-verbose": true,
-    "namespace": "cilium",
-    "package": "clife",
-    "secret": "cilium-ca-root",
-    "certificate": "cilium-ocp",
-    "certificate-admin": "clustermesh-apiserver-admin-cert",
-    "certificate-remote": "clustermesh-apiserver-remote-cert",
-    "certificate-server": "clustermesh-apiserver-server-cert"
-}
-
-
-OpenShift Cluster
------------------
-- cluster: bm1 [domain:*****]
-- api [*****]: ok
-- dns resolution: ok
-
-
-
-Operator
---------
-- subscription          : cilium/clife
-- package               : openshift-marketplace/certified-operators/clife
-- channel               : 1.17
-- install plan          : cilium/install-v6tpt
-- install plan approved : ✓
-- installed csv         : clife.v1.17.9-cee.1
-- latest_csv            : ✓
-
-
-Root CA Cert
-------------
-Cilium root ca secret
-- namespace: cilium
-- name: cilium-ca-root
-- secret will be created based on user provided root ca crt and key
-
-Create Secret
--------------
-- namespace: cilium
-- name: cilium-ca-root
-
-Secret created
-
-Wait for secret [timeout:60]...
-
-Create Issuer
--------------
-- namespace: cilium
-- name: cilium-ca-root
-
-~~~
-apiVersion: cert-manager.io/v1
-kind: Issuer
-metadata:
-  name: cilium-ca-root
-  namespace: cilium
-spec:
-  ca:
-    secretName: cilium-ca-root
-
-~~~
-- issuer created
-- wait until issuer found...
-
-Create Certificate
-------------------
-- namespace: cilium
-- name: cilium-ocp
-
-~~~
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
-  name: cilium-ocp
-  namespace: cilium
-spec:
-  commonName: cilium-ocp
-  isCA: true
-  issuerRef:
-    group: cert-manager.io
-    kind: Issuer
-    name: cilium-ca-root
-  secretName: cilium-ocp
-
-~~~
-- certificate created
-- wait until certificate found...
-
-Create Issuer
--------------
-- namespace: cilium
-- name: cilium
-
-~~~
-apiVersion: cert-manager.io/v1
-kind: Issuer
-metadata:
-  name: cilium
-  namespace: cilium
-spec:
-  ca:
-    secretName: cilium-ocp
-
-~~~
-- issuer created
-- wait until issuer found...
+OpenShift Cluster: bm1
+Cilium cni found
 
 Cluster mesh configuration
 --------------------------
@@ -207,84 +69,147 @@ clustermesh:
           group: cert-manager.io
           kind: Issuer
           name: cilium
-        certValidityDuration: 1
+        certValidityDuration: 365
         enabled: true
         method: certmanager
     type: NodePort
   useAPIServer: true
-
 ~~~
 
 Cilium config update
 --------------------
-CiliumConfig CRD patched
-Take a nap to detect automatic deployment restart...
-Automatic pods rollout detected
+~~~
+apiVersion: cilium.io/v1alpha1
+kind: CiliumConfig
+metadata:
+  labels:
+    app.kubernetes.io/name: clife
+  name: ciliumconfig
+  resourceVersion: '4644830'
+spec:
+  cluster:
+    id: 1
+    name: ocp
+  clusterHealthPort: 9940
+  clustermesh:
+    apiserver:
+      kvstoremesh:
+        enabled: false
+      nodePort: 32379
+      replicas: 1
+      service: {}
+      tls:
+        authMode: cluster
+        auto:
+          certManagerIssuerRef:
+            group: cert-manager.io
+            kind: Issuer
+            name: cilium
+          certValidityDuration: 365
+          enabled: true
+          method: certmanager
+      type: NodePort
+    useAPIServer: true
+  cni:
+    binPath: /var/lib/cni/bin
+    chainingMode: none
+    confPath: /var/run/multus/cni/net.d
+    exclusive: false
+  enterprise:
+    featureGate:
+      approved:
+      - CNIChainingMode
+      - PrivateNetworks
+    privateNetworks:
+      enabled: true
+  hubble:
+    enabled: true
+  ipam:
+    mode: cluster-pool
+    operator:
+      clusterPoolIPv4MaskSize: 23
+      clusterPoolIPv4PodCIDRList:
+      - 10.128.0.0/14
+  kubeProxyReplacement: true
+  operator:
+    prometheus:
+      enabled: true
+      serviceMonitor:
+        enabled: true
+    replicas: 1
+  prometheus:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+  securityContext:
+    privileged: true
+  sessionAffinity: true
+  tunnelPort: 4789
+~~~
+CiliumConfig CRD replaced
+Cilium configuration valid
+Forced agent reload
+Forced operator reload
+
+Patch Deployment
+----------------
+- namespace: cilium
+- name: cilium-operator
+
+~~~
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cilium-operator
+  namespace: cilium
+spec:
+  template:
+    metadata:
+      annotations:
+        kubectl.kubernetes.io/restartedAt: '2026-10-27T15:46:09.219176Z'
+~~~
+Deployment [cilium/cilium-operator] patched
+Daemon set [cilium/cilium] patch successful
+Check if configmap clustermesh-remote-users created automatically
+
+Create ConfigMap
+----------------
+- namespace: cilium
+- name: clustermesh-remote-users
+
+~~~
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  annotations:
+    meta.helm.sh/release-name: cilium-release
+    meta.helm.sh/release-namespace: cilium
+  labels:
+    app.kubernetes.io/managed-by: Helm
+  name: clustermesh-remote-users
+  namespace: cilium
+~~~
+ConfigMap [cilium/clustermesh-remote-users] created
+Wait for ConfigMap cilium/clustermesh-remote-users [timeout:60s]
 
 Wait for Cilium resources
 -------------------------
-- pod: cilium-4dghb
-- pod: cilium-72gb8
-- pod: cilium-envoy-7c2z7
-- pod: cilium-envoy-sm8bk
-- pod: cilium-envoy-th29g
-- pod: cilium-operator-7fbd986d87-2chzc
-- pod: cilium-operator-7fbd986d87-89htm
-- pod: cilium-sz4qd
-- pod: clife-controller-manager-7b4dd4bb46-nslcj
-- pod: clustermesh-apiserver-869796877-wpt4h
+- pod: cilium-6zhp2
+- pod: cilium-envoy-wnf6t
+- pod: cilium-operator-6c577475ff-v68xm
+- pod: clife-controller-manager-dc588845d-n4tv8
+- pod: clustermesh-apiserver-694f64db65-nrm4c
 - deployment: cilium-operator
 - deployment: clife-controller-manager
 - deployment: clustermesh-apiserver
 
 Completed tasks
-- Root CA secret created
-- Certificate manager resources created
 - Cluster mesh enabled
-```
 
-```
-# iserver get ocp cilium mesh --cluster bm1
-
-
-OpenShift Workflow - Cilium - Get Mesh
-======================================
-
-
-OpenShift Cluster
------------------
-- cluster: bm1 [domain:*****]
-- api [*****]: ok
-- dns resolution: ok
-
-
-Cluster mesh configuration
-
-~~~
-apiserver:
-  kvstoremesh:
-    enabled: false
-  nodePort: 32379
-  replicas: 1
-  service: {}
-  tls:
-    authMode: cluster
-    auto:
-      certManagerIssuerRef:
-        group: cert-manager.io
-        kind: Issuer
-        name: cilium
-      certValidityDuration: 1
-      enabled: true
-      method: certmanager
-  type: NodePort
-useAPIServer: true
-
-~~~
-
-+----+--------------+------------+------------+--------------+---------+--------------+------+---------+-------+
-| ID | Cluster Name | Cluster ID | Cluster IP | Cluster Port | Summary | Cilium Agent | Node | Node IP | Ready |
-+----+--------------+------------+------------+--------------+---------+--------------+------+---------+-------+
-+----+--------------+------------+------------+--------------+---------+--------------+------+---------+-------+
++----+---------+-------------+----------------+---------+---------+--------------+
+| ID | Target  | Scope       | Workflow       | Changes | Success | Duration [s] |
++----+---------+-------------+----------------+---------+---------+--------------+
+| 1  | ocp:bm1 | cilium-mesh | create feature | 4       | ✓       | 89           | 
++----+---------+-------------+----------------+---------+---------+--------------+
 ```
 [[Back]](./README.md)

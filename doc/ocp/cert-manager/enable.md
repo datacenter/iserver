@@ -11,8 +11,7 @@
 
 ## Requirements
 
-- Cluster with [helm cli enabled](../cli/helm.md)
-- [bashrc settings](../cli/configure_bashrc.md) may need to be configured with http proxy settings
+None
 
 ## Expected outcome
 

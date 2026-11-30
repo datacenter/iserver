@@ -1,0 +1,18 @@
+apiVersion: k8s.ovn.org/v1
+kind: ClusterUserDefinedNetwork
+metadata:
+  name: cudn-2
+spec:
+  namespaceSelector:
+    matchExpressions:
+    - key: kubernetes.io/metadata.name
+      operator: In
+      values:
+      - tenant-b
+  network:
+    localnet:
+      physicalNetworkName: localnet-2
+      role: Secondary
+      ipam: 
+        mode: Disabled
+    topology: Localnet

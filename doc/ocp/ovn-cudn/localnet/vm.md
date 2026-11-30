@@ -1,42 +1,18 @@
 # CUDN w/Localnet Topology - Step 5: Virtual Machine
 
-[[Back]](./overview.md) [[Prev](./pod.md)] [[Next]](./task.md)
+[[Back]](./README.md) [[Prev](./pod.md)] [[Next]](./task.md)
 
-## Connection to POD CIDR
+`VirtualMachine` networking options
+- **may** connect to Kubernetes POD CIDR as primary interface. If it does, the default route is via this interface
+- **may** connect to `ClusterUserDefinedNetwork` as primary interface
+- **may** connect to localnet `ClusterUserDefinedNetwork` via secondary interface
 
-- Virtual Machine **may** connect to Kubernetes POD CIDR as primary interface
-- if it does, the default route is via this interface
+In case of localnet `ClusterUserDefinedNetwork` secondary connection
+- no `Namespace` label required
+- [ClusterUserDefinedNetwork](./cudn.md) must be configured with `role:Secondary`
+- `VirtualMachine` selects `NetworkAttachmentDefinition` created by `ClusterUserDefinedNetwork`
 
-## Connection to primary CUDN
-
-- Virtual Machine **may** connect to cudn as primary interface
-- [namespace](./namespace.md) must be labeled as primary enabled
-- [cudn](./cudn.md) must be configured with role:Primary
-- localnet topology **cannot** be used
-- the cudn/nad name is not explicitly defined, `l2bridge` binding value is used instead
-
-```
-  template:
-    spec:
-      domain:
-        devices:
-          interfaces:
-          - binding:
-              name: l2bridge
-            name: default
-      networks:
-      - name: default
-        pod: {}
-```
-
-## Connection to secondary CUDN w/localnet topology
-
-- Virtual Machine **may** connect to cudn and that can be localnet
-- no namespace label required
-- [cudn](./cudn.md) must be configured with role:Secondary
-- secondary interface name mapped to Multus network using NAD reference
-
-```
+```yaml
   template:
     spec:
       domain:
@@ -46,25 +22,53 @@
             name: net1
       networks:
       - multus:
-          networkName: island-y1/ysphy
+          networkName: tenant-a/lnet-y
         name: net1
 ```
 
-## CIDR example
+## Example
 
-```
+```yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: c8kv1-day0
+  namespace: tenant-a
+data:
+  iosxe_config.txt: |-
+    hostname c8kv1
+    ip domain name domain.com
+    aaa new-model
+    aaa authentication login default local
+    aaa authorization exec default local
+    username admin privilege 15 secret password
+    no ip http secure-server
+    crypto key generate rsa modulus 2048
+    ip ssh version 2
+    interface GigabitEthernet1
+      ip address dhcp
+      no shutdown
+    interface GigabitEthernet2
+      ip address dhcp
+      no shutdown
+    ip http secure-server
+    line con 0
+      length 0
+    line vty 0 4
+      length 0
+---
 apiVersion: kubevirt.io/v1
 kind: VirtualMachine
 metadata:
   name: c8kv1
-  namespace: island-y1
+  namespace: tenant-a
 spec:
   dataVolumeTemplates:
   - apiVersion: cdi.kubevirt.io/v1beta1
     kind: DataVolume
     metadata:
       name: c8kv1
-      namespace: island-y1
+      namespace: tenant-a
     spec:
       pvc:
         accessModes:
@@ -114,30 +118,19 @@ spec:
       - name: default
         pod: {}
       - multus:
-          networkName: island-y1/ysphy
+          networkName: tenant-a/lnet-y
         name: net1
       nodeSelector:
         kubernetes.io/hostname: bm1-1
       volumes:
       - dataVolume:
           name: c8kv1
-          namespace: island-y1
+          namespace: tenant-a
         name: rootdisk
       - configMap:
           name: c8kv1-day0
-          namespace: island-y1
+          namespace: tenant-a
         name: day0
 ```
 
-## Virtual Machine state example
-
-```
-+----+-------------+-------+-----+-----+---------------------+-------+--------------------------------------------+-----------------------+---------+
-| ID | VM Instance | Node  | CPU | Mem | Disk                | PVC   | Interface                                  | Svc                   | State   | 
-+----+-------------+-------+-----+-----+---------------------+-------+--------------------------------------------+-----------------------+---------+
-| 1  | island-y1   | bm1-1 | 1   | 4Gi | rootdisk/vda - 10Gi | c8kv1 | [default] 66.66.0.20 (pod:l2bridge)        | NodePort:TCP/22:30106 | Running |
-|    | c8kv1       |       |     |     | day0                | ---   | [net1] 66.66.1.12 (multus:island-y1/ysphy) |                       |         |
-+----+-------------+-------+-----+-----+---------------------+-------+--------------------------------------------+-----------------------+---------+
-```
-
-[[Back]](./overview.md) [[Prev](./pod.md)] [[Next]](./task.md)
+[[Back]](./README.md) [[Prev](./pod.md)] [[Next]](./task.md)

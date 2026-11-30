@@ -25,7 +25,7 @@ IPAM and subnets
 Topology
 - [L2](./l2/overview.md) - flat L2 subnet across the nodes (bridging)
 - [L3](./l3/overview.md) - similar to POD CIDR with per node subnets (routing)
-- [localnet](./localnet/overview.md) - connects **secondary network only** to physical underlay
+- [localnet](./localnet/README.md) - connects **secondary network only** to physical underlay
 
 Topology | Role | EW | NS | Service | NetworkPolicy | MultiNetworkPolicy
 --- | --- | --- | --- | --- | --- | --- 

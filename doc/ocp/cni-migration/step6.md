@@ -1,6 +1,6 @@
 # Cilium EE migration workflow
 
-[[Back]](./step5.md) [[Next]](./step7.md)
+[[Back]](./README.md) [[Previous]](./step5.md) [[Next]](./step7.md)
 
 ## Step 6: Restart cluster
 
@@ -91,4 +91,4 @@ Wait for no kubernetes api [1hr]...
 Wait for kubernetes api [30min]...
 ```
 
-[[Back]](./step5.md) [[Next]](./step7.md)
+[[Back]](./README.md) [[Previous]](./step5.md) [[Next]](./step7.md)
